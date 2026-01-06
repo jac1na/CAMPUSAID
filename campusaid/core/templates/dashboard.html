@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard - CampusAid{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4">
+    <i class="fas fa-tachometer-alt me-2"></i>Welcome, {{ request.user.first_name|default:request.user.username }}
+  </h2>
+
+  <!-- Stats Cards -->
+  <div class="row g-4 mb-4">
+    <!-- Credits Card -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="text-muted mb-1">Time Credits</h6>
+              <p class="display-5 fw-bold mb-0">{{ wallet.balance|default:0 }}</p>
+              <small class="text-muted">
+                Earned: {{ wallet.total_earned|default:0 }} | Spent: {{ wallet.total_spent|default:0 }}
+              </small>
+            </div>
+            <i class="fas fa-wallet text-primary" style="font-size: 2rem; opacity: 0.5;"></i>
+          </div>
+          <a href="{% url 'core:wallet' %}" class="btn btn-sm btn-outline-primary mt-3">
+            View Wallet
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills Card -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="text-muted mb-1">Skills Offered</h6>
+              <p class="display-5 fw-bold mb-0">{{ my_skills_count|default:0 }}</p>
+              <small class="text-muted">Your offerings to the community</small>
+            </div>
+            <i class="fas fa-star text-success" style="font-size: 2rem; opacity: 0.5;"></i>
+          </div>
+          <div class="btn-group mt-3 w-100" role="group">
+            <a href="{% url 'core:my_skills' %}" class="btn btn-sm btn-outline-success">
+              View
+            </a>
+            <a href="{% url 'core:share_skills' %}" class="btn btn-sm btn-success">
+              Add New
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requests Card -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="text-muted mb-1">Help Requests</h6>
+              <p class="display-5 fw-bold mb-0">{{ my_requests_count|default:0 }}</p>
+              <small class="text-muted">Requests you posted</small>
+            </div>
+            <i class="fas fa-hands-helping text-warning" style="font-size: 2rem; opacity: 0.5;"></i>
+          </div>
+          <div class="btn-group mt-3 w-100" role="group">
+            <a href="{% url 'core:my_requests' %}" class="btn btn-sm btn-outline-warning">
+              View
+            </a>
+            <a href="{% url 'core:get_assistance' %}" class="btn btn-sm btn-warning">
+              New
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Sessions -->
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-light py-3">
+      <h5 class="mb-0">
+        <i class="fas fa-history me-2"></i>Recent Help Sessions
+      </h5>
+    </div>
+    <div class="card-body">
+      {% if recent_sessions %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Topic</th>
+                <th>Your Role</th>
+                <th>Hours</th>
+                <th>Credits</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for session in recent_sessions %}
+                <tr>
+                  <td>
+                    <strong>{{ session.help_request.title|truncatewords:5 }}</strong>
+                  </td>
+                  <td>
+                    {% if session.helper == request.user %}
+                      <span class="badge bg-info">Helper</span>
+                    {% else %}
+                      <span class="badge bg-warning">Seeker</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ session.hours_spent }}</td>
+                  <td>{{ session.credits_exchanged }}</td>
+                  <td>
+                    {% if session.status == "completed" %}
+                      <span class="badge bg-success">Completed</span>
+                    {% elif session.status == "ongoing" %}
+                      <span class="badge bg-info">Ongoing</span>
+                    {% else %}
+                      <span class="badge bg-secondary">{{ session.status|title }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted text-center py-4 mb-0">
+          <i class="fas fa-inbox me-2"></i>No help sessions yet. Start by sharing a skill or requesting help!
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row mt-4 g-3">
+    <div class="col-md-6">
+      <a href="{% url 'core:browse_requests' %}" class="btn btn-outline-primary w-100 py-2">
+        <i class="fas fa-list me-2"></i>Browse All Help Requests
+      </a>
+    </div>
+    <div class="col-md-6">
+      <a href="{% url 'core:profile' %}" class="btn btn-outline-secondary w-100 py-2">
+        <i class="fas fa-user-circle me-2"></i>View My Profile
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

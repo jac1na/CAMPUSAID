@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Share Skills - CampusAid{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-success text-white py-3">
+          <h4 class="m-0">
+            <i class="fas fa-lightbulb me-2"></i>Share a Skill
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          <p class="text-muted mb-4">
+            Tell the community what skill you can teach or help with. Be specific so people can easily find you!
+          </p>
+
+          {% if form.errors %}
+            <div class="alert alert-danger alert-dismissible fade show">
+              <strong>Please correct these errors:</strong>
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label for="id_skill_name" class="form-label">Skill Name *</label>
+              {{ form.skill_name }}
+              <small class="form-text text-muted">e.g., Python Tutoring, Calculus Help, Resume Review</small>
+              {% if form.skill_name.errors %}
+                <div class="text-danger small mt-1">{{ form.skill_name.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="id_category" class="form-label">Category *</label>
+              {{ form.category }}
+              {% if form.category.errors %}
+                <div class="text-danger small mt-1">{{ form.category.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="id_description" class="form-label">Description *</label>
+              {{ form.description }}
+              <small class="form-text text-muted">Explain what you can help with, your experience, and what to expect.</small>
+              {% if form.description.errors %}
+                <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="id_hours_offered" class="form-label">Hours Available *</label>
+                {{ form.hours_offered }}
+                <small class="form-text text-muted">How many hours can you offer?</small>
+                {% if form.hours_offered.errors %}
+                  <div class="text-danger small mt-1">{{ form.hours_offered.errors }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="id_hourly_credits" class="form-label">Credits Per Hour *</label>
+                {{ form.hourly_credits }}
+                <small class="form-text text-muted">How many credits per hour?</small>
+                {% if form.hourly_credits.errors %}
+                  <div class="text-danger small mt-1">{{ form.hourly_credits.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between gap-2">
+              <a href="{% url 'core:my_skills' %}" class="btn btn-outline-secondary">
+                Cancel
+              </a>
+              <button type="submit" class="btn btn-success">
+                <i class="fas fa-check me-2"></i>Post Skill
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="alert alert-info mt-4" role="alert">
+        <h6 class="alert-heading">Tips for a Great Skill Post:</h6>
+        <ul class="mb-0 ps-3">
+          <li>Be specific about what you can teach</li>
+          <li>Mention your experience level or qualifications</li>
+          <li>Set realistic credit rates (1-3 credits per hour is typical)</li>
+          <li>Be clear about availability and scheduling</li>
+          <li>Mention any materials or resources you'll provide</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
