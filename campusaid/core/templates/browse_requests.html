@@ -1,9 +1,85 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Browse Help Requests - CampusAid{% endblock %}
+{% block title %}Browse Help Requests{% endblock %}
 
-{% comment %} {% block content %} {% endcomment %}
+{% block content %}
+<div class="container py-16">
+  <div class="d-flex justify-content-between align-items-center mb-8">
+    <div>
+      <h1>Browse Help Requests</h1>
+      <p class="text-muted">Find neighbors who need your skills and offer your help.</p>
+    </div>
+    <a href="{% url 'core:get_assistance' %}" class="btn btn-primary">
+      Create New Request
+    </a>
+  </div>
 
+  <div class="search-container">
+    <form method="get" class="mb-8">
+      <input
+        type="text"
+        name="q"
+        class="search-input"
+        placeholder="Search by skill, title, or location..."
+        value="{{ request.GET.q }}"
+      />
+    </form>
+  </div>
 
+  {% if help_requests %}
+    <div class="row">
+      {% for request_obj in help_requests %}
+        <div class="col-md-6 mb-4">
+          <div class="card help-request-card fade-in">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>{{ request_obj.title }}</span>
+              <span class="help-request-status
+                           {% if request_obj.status == 'open' %}status-open{% endif %}
+                           {% if request_obj.status == 'accepted' %}status-accepted{% endif %}
+                           {% if request_obj.status == 'completed' %}status-completed{% endif %}">
+                {{ request_obj.get_status_display }}
+              </span>
+            </div>
+            <div class="card-body">
+              <p class="mb-8">{{ request_obj.description|truncatechars:160 }}</p>
 
-{% comment %} generate browse_requests.html {% endcomment %}
+              <div class="d-flex justify-content-between mb-8">
+                <div>
+                  <span class="badge badge-info">
+                    Category: {{ request_obj.category|capfirst }}
+                  </span>
+                </div>
+                <div class="text-muted">
+                  Posted by {{ request_obj.seeker.get_full_name|default:request_obj.seeker.username }}
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="text-muted">
+                  {{ request_obj.seeker.college_name|default:request_obj.seeker.username }} ·
+                  {{ request_obj.created_at|date:"M d, Y" }}
+                </div>
+                <a href="{% url 'core:help_request_detail' request_obj.id %}" class="btn btn-outline-primary btn-sm">
+                  View details
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="no-results">
+      <i class="bi bi-search"></i>
+      <h3>No help requests found</h3>
+      <p class="text-muted">
+        Try adjusting your search or create a new help request for the community.
+      </p>
+      <a href="{% url 'core:get_assistance' %}" class="btn btn-primary">
+        Create Help Request
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

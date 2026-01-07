@@ -277,3 +277,18 @@ class Transaction(models.Model):
     
     def __str__(self):
         return f"{self.user.username} - {self.transaction_type}: {self.amount} credits"
+
+
+class Message(models.Model):
+    """Simple chat messages tied to a HelpSession"""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    session = models.ForeignKey('HelpSession', on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='messages')
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"Message by {self.sender.username} on {self.created_at:%Y-%m-%d %H:%M}" 

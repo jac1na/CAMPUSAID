@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Help Request Details{% endblock %}
+
+{% block content %}
+<div class="container py-8">
+  <div class="mb-4 d-flex justify-content-between align-items-center">
+    <div>
+      <h1>{{ help_request.title }}</h1>
+      <p class="text-muted">Posted by {{ help_request.seeker.get_full_name|default:help_request.seeker.username }} · {{ help_request.created_at|date:"M d, Y" }}</p>
+    </div>
+    <a href="{% url 'core:browse_requests' %}" class="btn btn-outline-secondary">Back to browse</a>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <p>{{ help_request.description }}</p>
+
+      <ul class="list-unstyled mt-3">
+        <li><strong>Category:</strong> {{ help_request.category }}</li>
+        <li><strong>Hours needed:</strong> {{ help_request.hours_needed }}</li>
+        <li><strong>Credits offered:</strong> {{ help_request.credits_offered }}</li>
+        <li><strong>Status:</strong> {{ help_request.get_status_display }}</li>
+      </ul>
+
+      {% if can_accept %}
+        <a href="{% url 'core:accept_request' help_request.id %}" class="btn btn-primary mt-3">Accept Request</a>
+      {% elif help_request.status == 'accepted' %}
+        <p class="mt-3"><em>This request has been accepted.</em></p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

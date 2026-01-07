@@ -19,6 +19,17 @@
             <div class="alert alert-danger alert-dismissible fade show">
               <strong>Please correct the errors below:</strong>
               <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              <ul class="mb-0 mt-2">
+                {% for field, errors in form.errors.items %}
+                  <li>
+                    <strong>{{ field|capfirst }}:</strong>
+                    {{ errors|join:", " }}
+                  </li>
+                {% endfor %}
+                {% for err in form.non_field_errors %}
+                  <li>{{ err }}</li>
+                {% endfor %}
+              </ul>
             </div>
           {% endif %}
 
@@ -36,7 +47,7 @@
             <div class="mb-3">
               <label for="id_email" class="form-label">College Email</label>
               {{ form.email }}
-              <div class="form-text">Must be a valid college email address.</div>
+              <div class="form-text">Enter a valid email address. College email is preferred but not required.</div>
               {% if form.email.errors %}
                 <div class="text-danger small mt-1">{{ form.email.errors }}</div>
               {% endif %}

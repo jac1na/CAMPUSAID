@@ -1,0 +1,37 @@
+<tr>
+  <td>
+    <strong>{{ session.help_request.title|truncatewords:5 }}</strong>
+  </td>
+  <td>
+    {% if session.helper == request.user %}
+      <span class="badge bg-info"><i class="fas fa-hand-holding-heart me-1"></i>Helper</span>
+    {% else %}
+      <span class="badge bg-warning text-dark"><i class="fas fa-hands-helping me-1"></i>Seeker</span>
+    {% endif %}
+  </td>
+  <td>
+    <i class="fas fa-clock me-1 text-muted"></i>{{ session.hours_spent }}h
+  </td>
+  <td>
+    <i class="fas fa-coins me-1 text-warning"></i>{{ session.credits_exchanged }}
+  </td>
+  <td>
+    {% if session.status == 'completed' %}
+      <span class="badge bg-success">Completed</span>
+    {% elif session.status == 'in_progress' %}
+      <span class="badge bg-info">In Progress</span>
+    {% else %}
+      <span class="badge bg-secondary">{{ session.status|title }}</span>
+    {% endif %}
+  </td>
+  <td>
+    {% if session.helper == request.user %}
+      {{ session.seeker.get_full_name|default:session.seeker.username }}
+    {% else %}
+      {{ session.helper.get_full_name|default:session.helper.username }}
+    {% endif %}
+  </td>
+  <td>
+    <a href="{% url 'core:help_session_detail' session.id %}" class="btn btn-sm btn-outline-primary">View</a>
+  </td>
+</tr>

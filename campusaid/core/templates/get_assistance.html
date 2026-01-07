@@ -22,6 +22,17 @@
             <div class="alert alert-danger alert-dismissible fade show">
               <strong>Please correct these errors:</strong>
               <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              <ul class="mb-0 mt-2">
+                {% for field, errors in form.errors.items %}
+                  <li>
+                    <strong>{{ field|capfirst }}:</strong>
+                    {{ errors|join:", " }}
+                  </li>
+                {% endfor %}
+                {% for err in form.non_field_errors %}
+                  <li>{{ err }}</li>
+                {% endfor %}
+              </ul>
             </div>
           {% endif %}
 
@@ -34,6 +45,15 @@
               <small class="form-text text-muted">e.g., Help with Python assignment, Exam prep for Statistics</small>
               {% if form.title.errors %}
                 <div class="text-danger small mt-1">{{ form.title.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="id_category" class="form-label">Category *</label>
+              {{ form.category }}
+              <small class="form-text text-muted">Select a category that best fits your request.</small>
+              {% if form.category.errors %}
+                <div class="text-danger small mt-1">{{ form.category.errors }}</div>
               {% endif %}
             </div>
 

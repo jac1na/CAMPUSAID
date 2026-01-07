@@ -2,6 +2,7 @@
 
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from django.contrib.auth.password_validation import password_validators_help_text_html
 from core.models import CustomUser, Skill, HelpRequest, Review
 import re
 
@@ -10,7 +11,7 @@ class CustomUserCreationForm(UserCreationForm):
     
     class Meta:
         model = CustomUser
-        fields = ('username', 'first_name', 'last_name', 'email', 'college_name', 'password1', 'password2')
+        fields = ('username', 'first_name', 'last_name', 'email', 'college_name', 'phone_number', 'password1', 'password2')
         widgets = {
             'username': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -32,20 +33,21 @@ class CustomUserCreationForm(UserCreationForm):
                 'class': 'form-control',
                 'placeholder': 'College Name'
             }),
+            'phone_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phone number (optional)'}),
         }
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['password1'].widget.attrs.update({'class': 'form-control'})
         self.fields['password2'].widget.attrs.update({'class': 'form-control'})
-        self.fields['password1'].help_text = None
+        # Show helpful password rules from Django's validators
+        self.fields['password1'].help_text = password_validators_help_text_html()
     
     def clean_email(self):
         """Validate college email domain"""
         email = self.cleaned_data.get('email')
         if email:
-            if not email.endswith(('.edu', '.ac.in', '.college.edu')):
-                raise forms.ValidationError("Please use your college email address.")
+            # Relaxed: accept any valid email format, only enforce uniqueness
             if CustomUser.objects.filter(email=email).exists():
                 raise forms.ValidationError("This email is already registered.")
         return email
@@ -99,6 +101,11 @@ class SkillOfferForm(forms.ModelForm):
 
 class HelpRequestForm(forms.ModelForm):
     """Form for requesting help"""
+    category = forms.ChoiceField(
+        required=True,
+        choices=Skill.CATEGORY_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-control'})
+    )
     
     class Meta:
         model = HelpRequest
@@ -159,3 +166,13 @@ class SearchForm(forms.Form):
         choices=[('', 'All Categories')] + Skill.CATEGORY_CHOICES,
         widget=forms.Select(attrs={'class': 'form-control'})
     )
+
+
+class MessageForm(forms.ModelForm):
+    class Meta:
+        from core.models import Message
+        model = Message
+        fields = ('content',)
+        widgets = {
+            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Write a message...'})
+        }

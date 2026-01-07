@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponseForbidden
 from django.views.decorators.http import require_POST
+from django.db import transaction
 from django.db.models import Q, Avg, Sum
 from django.utils import timezone
 
@@ -29,9 +30,9 @@ def register(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
-            user = form.save(commit=False)
-            user.save()
-            
+            # Save user using the form.save() helper so password hashing runs
+            user = form.save()
+
             # Create wallet for new user
             TimeCredit.objects.create(user=user)
             
@@ -52,10 +53,20 @@ def login_view(request):
         return redirect('core:dashboard')
     
     if request.method == 'POST':
-        username = request.POST.get('username')
+        identifier = request.POST.get('username')
         password = request.POST.get('password')
-        user = authenticate(request, username=username, password=password)
-        
+
+        # Try authenticating by username first
+        user = authenticate(request, username=identifier, password=password)
+
+        # If that fails and identifier looks like an email, try resolving user by email
+        if user is None and identifier and '@' in identifier:
+            try:
+                user_obj = CustomUser.objects.get(email__iexact=identifier)
+                user = authenticate(request, username=user_obj.username, password=password)
+            except CustomUser.DoesNotExist:
+                user = None
+
         if user is not None:
             login(request, user)
             return redirect('core:dashboard')
@@ -235,6 +246,21 @@ def browse_requests(request):
 
 
 @login_required
+def help_request_detail(request, request_id):
+    """Show details for a single help request"""
+    help_req = get_object_or_404(HelpRequest, id=request_id)
+
+    can_accept = help_req.status == 'open' and help_req.seeker != request.user
+
+    context = {
+        'help_request': help_req,
+        'can_accept': can_accept,
+    }
+
+    return render(request, 'help_request_detail.html', context)
+
+
+@login_required
 def accept_help_request(request, request_id):
     """Accept a help request"""
     help_req = get_object_or_404(HelpRequest, id=request_id)
@@ -246,16 +272,16 @@ def accept_help_request(request, request_id):
     help_req.accept_request(request.user)
     
     # Create help session
-    HelpSession.objects.create(
+    session = HelpSession.objects.create(
         help_request=help_req,
         helper=request.user,
         seeker=help_req.seeker,
         hours_spent=help_req.hours_needed,
         credits_exchanged=help_req.credits_offered,
     )
-    
+
     messages.success(request, "You've accepted this help request!")
-    return redirect('core:my_help_sessions')
+    return redirect('core:help_session_detail', session.id)
 
 
 # Help Session Views
@@ -275,6 +301,43 @@ def my_help_sessions(request):
 
 
 @login_required
+def help_session_detail(request, session_id):
+    """Show a help session and allow messaging between helper and seeker"""
+    session = get_object_or_404(HelpSession, id=session_id)
+
+    # Authorization: only participants can view/post
+    if request.user != session.helper and request.user != session.seeker:
+        return HttpResponseForbidden("Not authorized")
+
+    from .forms import MessageForm
+
+    if request.method == 'POST':
+        form = MessageForm(request.POST)
+        if form.is_valid():
+            msg = form.save(commit=False)
+            msg.session = session
+            msg.sender = request.user
+            msg.save()
+            return redirect('core:help_session_detail', session.id)
+    else:
+        form = MessageForm()
+
+    messages_qs = session.messages.all().order_by('created_at')
+
+    # Check if a review already exists for this session
+    has_review = Review.objects.filter(session=session).exists()
+
+    context = {
+        'session': session,
+        'messages': messages_qs,
+        'form': form,
+        'has_review': has_review,
+    }
+
+    return render(request, 'help_session_detail.html', context)
+
+
+@login_required
 def complete_session(request, session_id):
     """Complete a help session"""
     session = get_object_or_404(HelpSession, id=session_id)
@@ -284,23 +347,34 @@ def complete_session(request, session_id):
         return HttpResponseForbidden("Not authorized")
     
     if request.method == 'POST':
-        session.complete_session()
-        
-        # Update wallets
+        # Perform wallet updates atomically and only mark session completed on success
         helper_wallet = session.helper.wallet
         seeker_wallet = session.seeker.wallet
-        
-        helper_wallet.add_credits(
-            session.credits_exchanged,
-            f"Completed help session: {session.help_request.title}"
-        )
-        seeker_wallet.deduct_credits(
-            session.credits_exchanged,
-            f"Paid for help: {session.help_request.title}"
-        )
-        
+
+        try:
+            with transaction.atomic():
+                # Deduct from seeker first to ensure they have enough credits
+                seeker_wallet.deduct_credits(
+                    session.credits_exchanged,
+                    f"Paid for help: {session.help_request.title}"
+                )
+
+                # Add credits to helper
+                helper_wallet.add_credits(
+                    session.credits_exchanged,
+                    f"Completed help session: {session.help_request.title}"
+                )
+
+                # Mark session completed only after successful transfer
+                session.complete_session()
+
+        except ValueError as e:
+            # Likely insufficient credits; show user-friendly message and don't change session status
+            messages.error(request, str(e) or "Unable to complete session: insufficient credits.")
+            return redirect('core:help_session_detail', session.id)
+
         messages.success(request, "Session completed!")
-        return redirect('core:my_help_sessions')
+        return redirect('core:help_session_detail', session.id)
     
     return render(request, 'complete_session.html', {'session': session})
 
