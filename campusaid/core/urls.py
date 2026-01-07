@@ -39,8 +39,8 @@ urlpatterns = [
     
     # Profile
     path('profile/', views.profile, name='profile'),
-    path('profile/<str:username>/', views.profile, name='profile_view'),
     path('profile/edit/', views.edit_profile, name='edit_profile'),
+    path('profile/<str:username>/', views.profile, name='profile_view'),
     
     # Wallet
     path('wallet/', views.wallet, name='wallet'),

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Profile - CampusAid{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+          <h4 class="mb-0">
+            <i class="fas fa-user-edit me-2"></i>Edit Profile
+          </h4>
+        </div>
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Profile Picture -->
+            <div class="mb-4">
+              <label for="{{ form.profile_picture.id_for_label }}" class="form-label">
+                <strong>Profile Picture</strong>
+              </label>
+              <div class="row">
+                <div class="col-md-4">
+                  {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" class="img-fluid rounded-circle mb-3"
+                         style="width: 120px; height: 120px; object-fit: cover;" alt="Current profile picture">
+                  {% else %}
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 120px; height: 120px; font-size: 3rem;">
+                      {{ user.username|first|upper }}
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="col-md-8">
+                  {{ form.profile_picture }}
+                  <div class="form-text">
+                    Upload a new profile picture. Supported formats: JPG, PNG, GIF. Max size: 5MB.
+                  </div>
+                  {% if form.profile_picture.errors %}
+                    <div class="text-danger small mt-1">
+                      {{ form.profile_picture.errors.0 }}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <!-- First Name -->
+            <div class="mb-3">
+              <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                <strong>First Name</strong>
+              </label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}
+                <div class="text-danger small mt-1">
+                  {{ form.first_name.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Last Name -->
+            <div class="mb-3">
+              <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                <strong>Last Name</strong>
+              </label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}
+                <div class="text-danger small mt-1">
+                  {{ form.last_name.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Bio -->
+            <div class="mb-3">
+              <label for="{{ form.bio.id_for_label }}" class="form-label">
+                <strong>About Me</strong>
+              </label>
+              {{ form.bio }}
+              <div class="form-text">
+                Tell others about yourself. This will be visible on your profile.
+              </div>
+              {% if form.bio.errors %}
+                <div class="text-danger small mt-1">
+                  {{ form.bio.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Phone Number -->
+            <div class="mb-3">
+              <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                <strong>Phone Number</strong>
+              </label>
+              {{ form.phone_number }}
+              <div class="form-text">
+                Optional. Used for contact purposes.
+              </div>
+              {% if form.phone_number.errors %}
+                <div class="text-danger small mt-1">
+                  {{ form.phone_number.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- College Name -->
+            <div class="mb-4">
+              <label for="{{ form.college_name.id_for_label }}" class="form-label">
+                <strong>College Name</strong>
+              </label>
+              {{ form.college_name }}
+              {% if form.college_name.errors %}
+                <div class="text-danger small mt-1">
+                  {{ form.college_name.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-1"></i>Save Changes
+              </button>
+              <a href="{% url 'core:profile' %}" class="btn btn-secondary">
+                <i class="fas fa-times me-1"></i>Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

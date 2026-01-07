@@ -423,12 +423,19 @@ def profile(request, username=None):
     skills = user.offered_skills.filter(is_active=True)
     reviews = user.reviews_received.all()
     
+    # Calculate total sessions
+    total_sessions = HelpSession.objects.filter(
+        Q(helper=user) | Q(seeker=user), 
+        status='completed'
+    ).count()
+    
     context = {
         'profile_user': user,
         'skills': skills,
         'reviews': reviews,
         'average_rating': user.average_rating,
         'total_hours': user.total_hours_contributed,
+        'total_sessions': total_sessions,
         'is_own_profile': user == request.user,
     }
     
